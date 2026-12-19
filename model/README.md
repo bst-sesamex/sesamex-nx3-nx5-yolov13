@@ -4,8 +4,8 @@ English | [简体中文](./README_cn.md)
 
 See [current performance](../README.md) and [the per-package protocol](../evaluator/README.md). The following demo measurements are separate references. Accuracy results are from earlier evaluations. This benchmark measured performance only. The original C++ demo includes input and output memory synchronization.
 
-- `model/c1200/<submodel>-c1200/`: 10 compiled Aura C1200 sub-model packages (4 complete YOLOv13 models).
-- `model/a1000/<submodel>-a1000/`: 10 compiled Kalos A1000 (`A1000B0`) sub-model packages (4 complete YOLOv13 models).
+- `model/c1200/<submodel>-c1200/`: 10 compiled NX-5000-D016-M sub-model packages (4 complete YOLOv13 models).
+- `model/a1000/<submodel>-a1000/`: 10 compiled NX-3000-D008-M sub-model packages (4 complete YOLOv13 models).
 
 ## Default Model
 

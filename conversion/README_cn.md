@@ -2,7 +2,7 @@
 
 # YOLOv13 (Official) 模型转换与多段拆分（C1200 & A1000）
 
-本目录记录 YOLOv13 全系列 4 个模型（10 个子模型）在 Aura C1200 与 Kalos A1000（`A1000B0`、`bsnn_tools 8.3.1`）上的 ONNX 导出、无损拆分与量化编译配置。
+本目录记录 YOLOv13 全系列 4 个模型（10 个子模型）在 NX-5000-D016-M 与 NX-3000-D008-M（`bsnn_tools 8.3.1`）上的 ONNX 导出、无损拆分与量化编译配置。
 
 ## 关键转换要点
 
@@ -11,15 +11,15 @@
    - `yolov13n` / `yolov13s`（整图 322 DAG）：拆分为 **2 段**（`[0..8]` → `feat0,feat1,feat2` → `[9..32]`，`138 + 183` DAG）。
    - `yolov13l` / `yolov13x`（整图 541+ DAG）：拆分为 **3 段**（`[0..6]` → `feat0,feat1` → `[7..9]` → `mid0,mid1` → `[10..32]` 接收 `feat0,feat1,mid0,mid1`，`189 + 184 + 169` DAG）。
    - 全部分段拼接在 `onnxruntime` 下验证与整图 **位一致（`max_diff = 0.00e+00`）**。
-3. **Kalos A1000（`A1000B0`）图优化与内存适配**：
-   - **`part2` `ReduceMax`/`ReduceMean` 改写为 Stride-2 Pool + `DWConv5x5`**：直接在 `[1, C, 40, 40]` 上以 `MP(2,s2)×3 → MP(3,s2) → MP(2,s2)` 与 `AP(2,s2)×3 → DWConv(5x5, W=1/25)` 替代 `[1, 1600, C]` EDP 规约（适配 A1000B0 的 `MAX_STRIPE_SIZE < 40` 条件，`max_abs_diff = 0.000e+00`）。
-   - **`part2` `edge_generator/Softmax` 4 列分片（`s/l/x`）**：将 `[1, 1600, 8/12]`（`axis=1`）经 `Split(axis=2) → Softmax(axis=1) → Concat(axis=2)` 拆分为 `2×4` / `3×4` 块 `[1, 1600, 4]` 以适配 A1000 DSP SRAM 上限（`max_abs_diff = 0.000e+00`）。
+3. **NX-3000-D008-M 图优化与内存适配**：
+   - **`part2` `ReduceMax`/`ReduceMean` 改写为 Stride-2 Pool + `DWConv5x5`**：直接在 `[1, C, 40, 40]` 上以 `MP(2,s2)×3 → MP(3,s2) → MP(2,s2)` 与 `AP(2,s2)×3 → DWConv(5x5, W=1/25)` 替代 `[1, 1600, C]` EDP 规约（适配 NX-3000-D008-M 的 `MAX_STRIPE_SIZE < 40` 条件，`max_abs_diff = 0.000e+00`）。
+   - **`part2` `edge_generator/Softmax` 4 列分片（`s/l/x`）**：将 `[1, 1600, 8/12]`（`axis=1`）经 `Split(axis=2) → Softmax(axis=1) → Concat(axis=2)` 拆分为 `2×4` / `3×4` 块 `[1, 1600, 4]` 以适配 NX-3000-D008-M DSP SRAM 上限（`max_abs_diff = 0.000e+00`）。
    - **`yolov13x_part1` CMA 自动内存管理**：在 Stage 500 开启 `memory_auto_management: true`（`configs/a1000/yolov13x_part1_a1000.yaml`），总显存由 `0.51 GB` 降至 `0.05 GB`。
 4. **中间层 `.npy` 校准**：`part2`/`part3` 使用前序子模型在 50 张校准图上导出的 float32 `.npy` 中间张量完成量化校准。
 
 ## 子模型边界与 YAML 列表（10 份 C1200 + 10 份 A1000）
 
-| 子模型 | DAG 数 | 边界张量（输入 → 输出） | C1200 YAML | A1000 YAML |
+| 子模型 | DAG 数 | 边界张量（输入 → 输出） | NX-5000-D016-M YAML | NX-3000-D008-M YAML |
 |---|:---:|---|---|---|
 | `yolov13n_part1` | 138 | `images → feat0,feat1,feat2` | [`configs/c1200/yolov13n_part1_c1200.yaml`](./configs/c1200/yolov13n_part1_c1200.yaml) | [`configs/a1000/yolov13n_part1_a1000.yaml`](./configs/a1000/yolov13n_part1_a1000.yaml) |
 | `yolov13n_part2` | 183 | `feat0,feat1,feat2 → 3 det heads` | [`configs/c1200/yolov13n_part2_c1200.yaml`](./configs/c1200/yolov13n_part2_c1200.yaml) | [`configs/a1000/yolov13n_part2_a1000.yaml`](./configs/a1000/yolov13n_part2_a1000.yaml) |
@@ -39,11 +39,11 @@
 ```bash
 cd conversion
 
-# Aura C1200
+# NX-5000-D016-M
 bstnnx_run --config configs/c1200/yolov13n_part1_c1200.yaml
 bstnnx_run --config configs/c1200/yolov13n_part2_c1200.yaml
 
-# Kalos A1000 (A1000B0)
+# NX-3000-D008-M
 bstnnx_run --config configs/a1000/yolov13n_part1_a1000.yaml
 bstnnx_run --config configs/a1000/yolov13n_part2_a1000.yaml
 ```

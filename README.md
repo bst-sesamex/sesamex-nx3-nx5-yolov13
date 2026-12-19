@@ -2,20 +2,22 @@ English | [简体中文](./README_cn.md)
 
 # YOLOv13 (Official)
 
-This directory provides multi-part compiled packages, conversion configs, Python/C++ stitched pipelines, and benchmark/accuracy reports for all **4 Official YOLOv13 detection models** (`yolov13n`, `yolov13s`, `yolov13l`, `yolov13x`, `640×640`) on Black Sesame **Aura (C1200)** and **Kalos (A1000 / A1000B0)**.
+Supported platforms: **NX-3000-D008-M** and **NX-5000-D016-M**.
+
+This directory provides multi-part compiled packages, conversion configs, Python/C++ stitched pipelines, and benchmark/accuracy reports for all **4 Official YOLOv13 detection models** (`yolov13n`, `yolov13s`, `yolov13l`, `yolov13x`, `640×640`).
 
 ## Overview
 
 - **Task**: Object Detection
 - **Paper**: *YOLOv13: Real-Time Object Detection with Hypergraph-Enhanced Adaptive Visual Perception* (https://arxiv.org/abs/2506.17733)
 - **Official Implementation**: iMoonLab/yolov13 — https://github.com/iMoonLab/yolov13
-- **Multi-Part Splitting**: Full YOLOv13 graphs have `322–541+` DAGs (exceeding `bsnn_tools 8.3.1`'s 256-DAG limit). `yolov13n/s` are split bit-exact into **2 parts** (`138 + 183` DAGs) and `yolov13l/x` into **3 parts** (`189 + 184 + 169` DAGs). On Kalos A1000 (`A1000B0`), `part2` uses mathematically bit-exact (`0.000e+00` diff) stride-2 Pool+`DWConv5x5` reductions and 4-column split `Softmax` to stay within A1000 EDP/DSP SRAM limits, and `yolov13x_part1` enables `memory_auto_management: true` (`0.51 GB -> 0.05 GB`).
+- **Multi-Part Splitting**: Full YOLOv13 graphs have `322–541+` DAGs (exceeding `bsnn_tools 8.3.1`'s 256-DAG limit). `yolov13n/s` are split bit-exact into **2 parts** (`138 + 183` DAGs) and `yolov13l/x` into **3 parts** (`189 + 184 + 169` DAGs). On NX-3000-D008-M, `part2` uses mathematically bit-exact (`0.000e+00` diff) stride-2 Pool+`DWConv5x5` reductions and 4-column split `Softmax` to stay within NX-3000-D008-M EDP/DSP SRAM limits, and `yolov13x_part1` enables `memory_auto_management: true` (`0.51 GB -> 0.05 GB`).
 
 ## NPU inference benchmark
 
 Each package runs with random inputs and batch size 1. After one warm-up, a monotonic clock on the board measures only `bsnn_run` and `bsnn_wait`. Input copies, explicit memory synchronization and CPU pre- and post-processing are excluded. Each of three rounds averages N calls. The reported latency is the median of the three round means. Equivalent FPS is 1000 divided by latency in milliseconds. For split models, each package contributes its independently measured latency once. This sum excludes inter-stage processing and repeated calls. It does not measure full task throughput.
 
-| Model | Packages | NX-3 A1000 (ms / equivalent FPS) | NX-5 C1200 (ms / equivalent FPS) |
+| Model | Packages | NX-3000-D008-M (ms / FPS) | NX-5000-D016-M (ms / FPS) |
 |---|---:|---:|---:|
 | `yolov13l` | 3 | 321.189 / 3.11 ([1](benchmarks/a1000/yolov13l_part1-a1000/performance.md) [2](benchmarks/a1000/yolov13l_part2-a1000/performance.md) [3](benchmarks/a1000/yolov13l_part3-a1000/performance.md)) | 186.542 / 5.36 ([1](benchmarks/c1200/yolov13l_part1-c1200/performance.md) [2](benchmarks/c1200/yolov13l_part2-c1200/performance.md) [3](benchmarks/c1200/yolov13l_part3-c1200/performance.md)) |
 | `yolov13n` | 2 | 67.484 / 14.82 ([1](benchmarks/a1000/yolov13n_part1-a1000/performance.md) [2](benchmarks/a1000/yolov13n_part2-a1000/performance.md)) | 36.923 / 27.08 ([1](benchmarks/c1200/yolov13n_part1-c1200/performance.md) [2](benchmarks/c1200/yolov13n_part2-c1200/performance.md)) |
@@ -45,16 +47,16 @@ The following demo measurements are separate references. Accuracy results are fr
 | `yolov13x` | 3 | 35.43 ms | 1.84 | 0.99759 | 0.6188 |
 
 > [!IMPORTANT]
-> Evaluate real-time requirements using full task latency for a specific platform, variant and input size. In the earlier 640×640 C++ pipeline on this page, yolov13n reached an equivalent end-to-end rate of 23.03 FPS on C1200 and 10.48 FPS on A1000.
+> Evaluate real-time requirements using full task latency for a specific platform, variant and input size. In the earlier 640×640 C++ pipeline on this page, yolov13n reached an equivalent end-to-end rate of 23.03 FPS on NX-5000-D016-M and 10.48 FPS on NX-3000-D008-M.
 
 ## Directory Structure
 
 ```text
 .
-├── conversion/                   # 10 C1200 + 10 A1000 sub-model YAMLs and representative ONNX assets
-├── evaluator/                    # C1200 & A1000 sub-model/stitched benchmarks and 100-image COCO accuracy
-├── model/c1200/                  # 10 precompiled C1200 5-file sub-model packages
-├── model/a1000/                  # 10 precompiled A1000 5-file sub-model packages
+├── conversion/                   # 10 NX-5000-D016-M + 10 NX-3000-D008-M sub-model YAMLs and representative ONNX assets
+├── evaluator/                    # NX-5000-D016-M & NX-3000-D008-M sub-model/stitched benchmarks and 100-image COCO accuracy
+├── model/c1200/                  # 10 precompiled NX-5000-D016-M 5-file sub-model packages
+├── model/a1000/                  # 10 precompiled NX-3000-D008-M 5-file sub-model packages
 ├── runtime/python/               # PyBSNN stitched pipeline (bs_pipeline.py, pybsnn_demo.py)
 ├── runtime/cpp/                  # C++ stitched runtime source, build.sh, run_demo.sh
 ├── runtime/prebuild/             # Cross-compiled binaries (yolov13_official-c1200, yolov13_official-a1000)
@@ -63,7 +65,7 @@ The following demo measurements are separate references. Accuracy results are fr
 
 ## Quick start
 
-Copy the repository to the target board with its directory structure and executable permissions intact. Use A1000 for Kalos and C1200 for Aura. The board needs libbsnnrt 0.13.0. The Python examples also require PyBSNN for the installed image, NumPy and OpenCV. Run each example separately from the repository root on the board.
+Copy the repository to the target board with its directory structure and executable permissions intact. Use `a1000` for NX-3000-D008-M and `c1200` for NX-5000-D016-M. The board needs libbsnnrt 0.13.0. The Python examples also require PyBSNN for the installed image, NumPy and OpenCV. Run each example separately from the repository root on the board.
 
 ### Python
 
@@ -84,9 +86,9 @@ Skip compilation when using the supplied binaries. The launcher selects the pack
 From the repository root in the SDK container supplied for the target board, choose one command for that platform.
 
 ```bash
-# Aura C1200
+# NX-5000-D016-M
 (cd runtime/cpp && source /opt/bstos/c1200-jammy-arm64-sdk/environment-setup-sdk && bash build.sh c1200)
-# Kalos A1000
+# NX-3000-D008-M
 (cd runtime/cpp && source /opt/bstos/a1000b-jammy-arm64-sdk/environment-setup-sdk && bash build.sh a1000)
 ```
 
@@ -98,4 +100,4 @@ Deploy the resulting binary from `runtime/prebuild/` with the repository, includ
 
 ## Evaluation
 
-Full C1200 & A1000 per-sub-model throughput, 4-model stitched latency, and Float vs Quant COCO mAP metrics are in [`evaluator/README.md`](./evaluator/README.md).
+Full NX-5000-D016-M & NX-3000-D008-M per-sub-model throughput, 4-model stitched latency, and Float vs Quant COCO mAP metrics are in [`evaluator/README.md`](./evaluator/README.md).

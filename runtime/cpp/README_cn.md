@@ -15,7 +15,7 @@
 
 ## 板端运行
 
-在 Aura C1200 或 Kalos A1000 板端进入 `runtime/cpp` 目录：
+在 NX-5000-D016-M 或 NX-3000-D008-M 板端进入 `runtime/cpp` 目录：
 
 ```bash
 # 运行默认 2-part 目标检测（yolov13n，自动识别平台）
@@ -29,14 +29,14 @@
 通过 `-m` 传入逗号分隔的 2 段（`n/s`）或 3 段（`l/x`）子模型目录：
 
 ```bash
-# 2-part 检测示例（yolov13s，Aura C1200）
+# 2-part 检测示例（yolov13s，NX-5000-D016-M）
 ../prebuild/yolov13_official-c1200 \
   -i ../../test_data/bus.jpg \
   -m ../../model/c1200/yolov13s_part1-c1200,../../model/c1200/yolov13s_part2-c1200 \
   -t det -w 3 -n 10 \
   -o ./output/bus_yolov13s_c1200.jpg
 
-# 3-part 检测示例（yolov13l，Kalos A1000，自动处理 feat0/feat1 跳连路由）
+# 3-part 检测示例（yolov13l，NX-3000-D008-M，自动处理 feat0/feat1 跳连路由）
 ../prebuild/yolov13_official-a1000 \
   -i ../../test_data/bus.jpg \
   -m ../../model/a1000/yolov13l_part1-a1000,../../model/a1000/yolov13l_part2-a1000,../../model/a1000/yolov13l_part3-a1000 \

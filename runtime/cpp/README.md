@@ -15,7 +15,7 @@ Output binaries: `../prebuild/yolov13_official-c1200` and `../prebuild/yolov13_o
 
 ## On-Board Execution
 
-Enter `runtime/cpp` on Aura C1200 or Kalos A1000:
+Enter `runtime/cpp` on NX-5000-D016-M or NX-3000-D008-M:
 
 ```bash
 # Run default 2-part detection (yolov13n, auto-detects platform)
@@ -29,14 +29,14 @@ Enter `runtime/cpp` on Aura C1200 or Kalos A1000:
 Pass comma-separated 2-part (`n/s`) or 3-part (`l/x`) sub-model directories via `-m`:
 
 ```bash
-# 2-part detection (yolov13s, Aura C1200)
+# 2-part detection (yolov13s, NX-5000-D016-M)
 ../prebuild/yolov13_official-c1200 \
   -i ../../test_data/bus.jpg \
   -m ../../model/c1200/yolov13s_part1-c1200,../../model/c1200/yolov13s_part2-c1200 \
   -t det -w 3 -n 10 \
   -o ./output/bus_yolov13s_c1200.jpg
 
-# 3-part detection (yolov13l, Kalos A1000, with automatic feat0/feat1 skip routing)
+# 3-part detection (yolov13l, NX-3000-D008-M, with automatic feat0/feat1 skip routing)
 ../prebuild/yolov13_official-a1000 \
   -i ../../test_data/bus.jpg \
   -m ../../model/a1000/yolov13l_part1-a1000,../../model/a1000/yolov13l_part2-a1000,../../model/a1000/yolov13l_part3-a1000 \
